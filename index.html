@@ -326,7 +326,8 @@ const CONFIG = {
     if (!validate(d)) return;
 
     const btn = $('send');
-    btn.disabled = true; btn.textContent = 'عم نبعت طلبك…';
+    btn.disabled = true; btn.textContent = 'تم استلام الطلب…';
+    say('تم استلام طلبك، جاري إرسال التفاصيل الآن…');
     const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 30000);
     try {
       // إرسال كل طلب فوراً إلى البريد المحدد عبر FormSubmit.
@@ -350,12 +351,12 @@ const CONFIG = {
         signal: stop.signal
       });
       const r = await res.json();
-      if (!res.ok || r.success !== 'true') throw new Error(r.message || 'email_failed');
+      if (!res.ok || (r.success !== true && r.success !== 'true')) throw new Error(r.message || 'email_failed');
 
       finish('وصلنا طلبك بنجاح', 'شكراً لثقتك في Royal Palaces. وصلتنا بياناتك على الإيميل، وفريقنا رح يتواصل معك لتنسيق موعد الاستشارة.');
       if (CONFIG.WHATSAPP) offerLink(waLink(d), 'تواصل معنا على الواتساب');
     } catch (err) {
-      say('ما قدرنا نرسل الطلب حالياً. جرّب مرة تانية بعد قليل، أو تواصل معنا مباشرة عبر البريد.');
+      say('تعذّر تأكيد إرسال الطلب. بياناتك لم تتأكد بعد؛ جرّب مرة تانية بعد قليل أو تواصل معنا مباشرة عبر البريد.');
     } finally {
       clearTimeout(timer); btn.disabled = false; btn.textContent = 'احجز استشارتك';
     }
